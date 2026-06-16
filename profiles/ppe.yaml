@@ -1,0 +1,59 @@
+scenario_name: cloud_edge_ppe_demo
+
+edge_model:
+  model_path: weights/sh17/edge_ncnn/yolov8n_sh17
+  imgsz: 416
+  conf: 0.25
+  device: cpu
+  half: false
+  class_whitelist: ["person", "helmet", "safety-vest", "head", "tools"]
+
+cloud_model:
+  model_path: weights/sh17/yolov8x.pt
+  imgsz: 960
+  conf: 0.25
+  device: 0
+  half: true
+  class_whitelist: ["person", "helmet", "safety-vest", "head", "tools"]
+
+routing:
+  edge_confidence_threshold: 0.55
+  min_blur_score: 80.0
+  min_small_object_area_ratio: 0.004
+  periodic_sample_rate: 30
+  risk_first_review: true
+  cloud_timeout_ms: 500
+  person_overlap_iou: 0.20
+  jpeg_quality: 80
+
+alert:
+  consecutive_missing_frames: 5
+  enable_gpio: false
+  led_pin: 18
+  buzzer_pin: 23
+
+ui:
+  fullscreen: true
+  font_scale: 0.65
+  box_thickness: 2
+  show_fps: true
+
+runtime:
+  camera_source: 0
+  frame_width: 1280
+  frame_height: 720
+  save_hard_samples: true
+  hard_sample_dir: artifacts/hard_samples
+
+network:
+  bind_host: 0.0.0.0
+  bind_port: 8000
+  cloud_base_url: http://192.168.10.1:8000
+
+ppe:
+  person_class: person
+  helmet_class: helmet
+  vest_class: safety-vest
+  head_class: head
+  tools_class: tools
+
