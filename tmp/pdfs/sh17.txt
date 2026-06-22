@@ -1,0 +1,1620 @@
+Journal of Safety Science and Resilience 6 (2025) 175–185
+
+Contents lists available at ScienceDirect
+
+Journal of Safety Science and Resilience
+journal homepage: www.keaipublishing.com/en/journals/journal-of-safety-science-and-resilience/
+
+SH17: A dataset for human safety and personal protective equipment
+detection in manufacturing industry
+Hafiz Mughees Ahmad , Afshin Rahimi
+
+∗
+
+Department of Mechanical, Automotive and Materials Engineering, University of Windsor, 401 Sunset Ave, Windsor, ON N9B 3P4, Canada
+
+ARTICLE
+
+INFO
+
+Dataset link: SH17 dataset GitHub repository, ht
+tps://github.com/ahmadmughees/sh17dataset
+Keywords:
+SH17
+Object detection
+Convolutional Neural Network
+YOLO
+Personal Protective Equipment
+Worker
+Human safety
+Dataset
+
+ABSTRACT
+Workplace accidents continue to pose significant human safety risks, particularly in the construction and
+manufacturing industries. The necessity for effective Personal Protective Equipment (PPE) compliance has
+become increasingly paramount. We focus on developing non-invasive techniques based on the Object
+Detection (OD) and Convolutional Neural Network (CNN). The aim is to detect and verify the proper use
+of various types of PPE such as helmets, safety glasses, masks, and protective clothing. This study proposes
+the SH17 Dataset, consisting of 8,099 annotated images containing 75,994 instances of 17 classes collected
+from diverse industrial environments, to train and validate the OD models. We have trained state-of-the-art OD
+models for benchmarking, and initial results demonstrate promising accuracy levels with You Only Look Once
+(YOLO)v9-e model variant exceeding 70.9% in PPE detection. The validation of the model across cross-domain
+datasets indicates that integrating these technologies can substantially enhance safety management systems.
+This approach offers a scalable and efficient solution for industries seeking to comply with human safety
+regulations while safeguarding their workforce. The dataset is available at https://github.com/ahmadmughees/
+sh17dataset.
+
+1. Introduction
+Occupational Safety and Health (OSH) is a vital multidisciplinary
+domain focused on ensuring safe working environments and mitigating
+risks to worker health. It encompasses the prevention of work-related
+injuries, accidents, and illnesses by systematically managing workplace hazards and promoting health-conscious practices. In industrial
+manufacturing, PPE plays a pivotal role in protecting workers from
+various occupational hazards. The importance of PPE lies in its ability
+to significantly reduce the risks of injuries and illnesses resulting from
+exposure to hazardous conditions such as toxic chemicals, extreme
+temperatures, and mechanical dangers.
+Extensive research has demonstrated that PPE serves as an essential
+last line of defense in safeguarding workers when other safety measures
+are inadequate [1,2]. Manufacturing industries have made considerable
+efforts to ensure workforce safety by mandating the use of PPE in
+their facilities, aiming to minimize injury-related incidents that can lead
+to substantial financial losses. Initially, human inspectors were tasked
+with monitoring PPE compliance at key points throughout the facility.
+However, this responsibility has increasingly been augmented by Internet of Thing (IoT) systems, which employ sensor-based methodologies
+to automate the verification of PPE compliance [3,4].
+
+The advent of Machine Learning (ML) and Computer Vision (CV)
+systems has prompted a shift towards the development of fully noninvasive solutions for PPE compliance monitoring in manufacturing
+environments [5,6]. These advancements underscore the potential for
+more efficient and precise safety monitoring systems. In accordance
+with the Occupational Safety and Health Administration (OSHA) guidelines [7], Isalovic et al. [8] classified PPE into five categories based
+on the body regions they are designed to protect: (1) Head, (2) Upper
+Body, (3) Hands, (4) Feet, and (5) Whole Body. Typical examples of
+PPE include helmets, safety glasses, face shields, earmuffs, safety vests,
+gloves, and safety shoes, each tailored to mitigate specific hazards.
+While proper selection, usage, and maintenance of PPE are critical for ensuring worker safety, recent studies [9–12] have increasingly utilized ML-based Object Detection (OD) models to detect PPE
+items across various environments, from construction sites to chemical
+plants. However, these studies focus on detecting specific PPE items,
+such as helmets or vests, within controlled environments [5]. Moreover, many of these approaches depend on proprietary or small-scale
+datasets, which restricts their generalizability and limits their broader
+applicability.
+To overcome these limitations, this study expands the application
+of OD-based methods for PPE compliance by introducing a largescale, high-quality, open-source dataset. Our dataset consists of 8099
+
+∗ Corresponding author.
+
+E-mail address: arahimi@uwindsor.ca (A. Rahimi).
+https://doi.org/10.1016/j.jnlssr.2024.09.002
+Received 5 July 2024; Received in revised form 20 August 2024; Accepted 20 September 2024
+Available online 28 November 2024
+2666-4496/© 2024 China Science Publishing & Media Ltd. Published by Elsevier B.V. on behalf of KeAi Communications Co. Ltd. This is an open access article
+under the CC BY-NC-ND license (http://creativecommons.org/licenses/by-nc-nd/4.0/).
+
+Journal of Safety Science and Resilience 6 (2025) 175–185
+
+H.M. Ahmad and A. Rahimi
+
+images and 75,994 labeled instances, serving as a valuable resource
+for advancing research in this domain. Furthermore, we benchmark the
+dataset against existing datasets and relevant studies, and we release
+open-source model weights for PPE detection, enabling validation and
+fostering further research within the community.
+The main contributions of this work can be listed as follows:
+
+2.1.3. Color Helmet and Vest (CHV) dataset
+The CHV dataset [17] is publicly accessible3 and comprises 1330
+high-quality images categorized into six distinct classes: persons, vests,
+and colored helmets in four different hues. The authors meticulously selected images from the GDUT-HWD [15] and SHW [16] datasets based
+on strict criteria, which included the relevance of the construction
+background, the gestures of the workers, and the angles and distances
+of the objects from the camera.
+
+• Curation of a high-quality, large-scale dataset, collected from
+the internet under a permissive license and open-sourced for research purposes. The dataset includes images from diverse global
+sources, ensuring inclusivity without location or gender bias.
+• Extensive training of state-of-the-art OD models, with publicly
+available weights provided for community use.
+• Rigorous evaluation of the trained models across different
+datasets to assess their efficacy on out-of-distribution data.
+
+2.1.4. SHEL5K dataset
+The SHEL5K dataset [10] is an improved version of Safety Helmet
+Detection (SHD) dataset4 [18] consisting of 5000 images with 75,570
+instances in 6 classes, including head, helmet, face, and person with
+and without a helmet. The dataset is publicly available.5
+2.1.5. Pictor-PPE dataset
+The Pictor-PPE dataset [5] is one of the earliest datasets collected
+for the PPE detection. It contains 3 classes, Hat, Vest, and Worker, and
+contains 774 crowd-sourced and 698 web-mined images. Its publicly
+available version6 only contains 784 images available for scientific
+purposes from construction sites with a total of 2496 worker instances.
+
+The remainder of this paper is structured as follows: a literature
+review and background are provided in Section 2. The dataset is
+introduced in Section 3. The insights from the experiments and results
+are provided in Section 4. Finally, Section 5 offers concluding remarks
+and future directions.
+
+2.1.6. TCRSF dataset
+The TCRSF dataset [6] is a closed-source dataset7 and is derived
+from video feeds captured from various viewpoints within chemical
+plants. This dataset offers more realistic scenarios against complex
+backgrounds. It comprises 50,558 labeled instances across 12,373 images, categorized into seven classifications, including helmet, safety
+clothing, head, and others.8
+All the aforementioned datasets, summarized in Table 1, have been
+compiled specifically to address the safety requirements of the construction industry. However, the broader context of human safety within
+general manufacturing environments remains inadequately addressed.
+In this study, we have examined this holistic perspective by collecting
+data from various environments.
+
+2. Literature review
+Human safety inspectors remain the most prevalent and straightforward means of ensuring PPE compliance in the workplace. However, this approach is often associated with significant costs and labor
+intensity, as well as a substantial margin for error. Previously, the
+widespread adoption of IoT devices in industrial manufacturing introduced sensors designed to monitor PPE compliance. Nevertheless,
+this method is also characterized by high costs and sensitivity concerns [3,4]. Recently, CV methods have emerged as a non-invasive
+alternative, offering more economical and effective solutions compared to traditional sensors [8,13,14], and have gained acceptance in
+both construction and manufacturing sectors. These methods utilize
+annotated data to train ML models for the detection of required objects.
+In this section, we discuss the existing datasets for PPE detection
+and the OD methods employed in the literature.
+
+2.2. YOLO models
+You Only Look Once (YOLO) is a series of popular real-time object
+detection models that has been through several iterations from YOLOv1
+to YOLOv8 [19–25]. The latest version, YOLOv8, builds upon its predecessors by incorporating state-of-the-art techniques and innovations
+to improve accuracy, speed, and adaptability.
+YOLOv8 [23] follows a one-stage OD approach, where the input
+image undergoes a single pass through the network for bounding
+box prediction and classification. The architecture consists of three
+main components: a backbone network, a neck, and a prediction head
+following Redmon et al. [21] and Bochkovskiy et al. [22]. While the
+previous variants used the same head for objectness, classification, and
+regression tasks, Jocher et al. proposed the decoupled head along with
+Complete Intersection Over Union (CIoU) loss [26] and Distribution
+Focal Loss (DFL) [27], especially for the calculation of bounding box
+loss.
+The major drawback of YOLOv8 was reliance on DarkNet-53[21]. It
+limited the ability to capture fine-grained features, especially for small
+and occluded objects. Wang et al. proposed YOLOv9 [28] to address
+this by introducing Programmable Gradient Information (PGI), a novel
+
+2.1. Existing datasets
+Most existing datasets for PPE detection are tailored towards hardhat (often called helmets) detection in construction engineering.
+2.1.1. Hardhat Wearing Detection (GDUT-HWD) dataset
+The GDUT-HWD dataset [15] comprises hardhat images sourced
+from various internet platforms, featuring five distinct colors, each labeled individually. This dataset encompasses a total of 3174 images and
+18,893 object instances of varying sizes. Notably, the publicly available version, which was compiled through crowd-sourcing,1 contains
+numerous advertisement images that exhibit non-relevant backgrounds.
+2.1.2. Safety Helmet Wearing (SHW) dataset
+The SHW dataset [16] represents a comprehensive public resource2
+designed for the detection of both safety helmets and human heads.
+It comprises a total of 7581 images, encompassing 9044 instances of
+individuals wearing safety helmets and 111,514 instances of individuals
+not wearing safety helmets. The data was primarily sourced from search
+engines, with a portion derived from the SCUT-HEAD dataset [9],
+followed by meticulous manual annotation.
+
+1
+2
+
+3
+
+https://github.com/ZijianWang-ZW/PPE_detection
+https://www.kaggle.com/datasets/andrewmvd/hard-hat-detection
+5
+https://data.mendeley.com/datasets/9rcv8mm682/4
+6
+https://github.com/ciber-lab/pictor-ppe
+7
+The authors announced in [6] that the dataset will be publicly released
+at https://github.com/sofffty/TCRSF. However, it has not been released as of
+April 19, 2024.
+8
+Information mentioned in their paper [6].
+4
+
+https://github.com/wujixiu/helmet-detection
+https://github.com/njvisionpower/Safety-Helmet-Wearing-Dataset
+176
+
+Journal of Safety Science and Resilience 6 (2025) 175–185
+
+H.M. Ahmad and A. Rahimi
+Table 1
+Existing datasets for helmet and PPE detection.
+Dataset
+
+Classes
+
+Images
+
+Instances
+
+Available
+
+Paper
+
+Pictor-PPE
+SHW
+CHV
+TCRSF
+GDUT-HWD
+SHD
+SHEL5K
+
+3
+1
+6
+7
+5
+3
+5
+
+784
+7,581
+1,330
+12,373
+3,174
+5,000
+5,000
+
+–
+120,558
+–
+50,558
+18,893
+–
+75,570
+
+✓
+✓
+✓
+×
+✓
+✓
+✓
+
+Nath et al. [5]
+njvisionpower [16]
+Wang et al. [17]
+Yu et al. [6]
+Wu et al. [15]
+–
+Otgonbold et al. [10]
+
+SH17 (proposed)
+
+17
+
+8,099
+
+75,994
+
+✓
+
+–
+
+concept that ensures the retention of critical information throughout
+the detection process. PGI integrates a reversible branch that works
+alongside the main network, preserving essential features and improving training outcomes without additional computational costs. Additionally, they proposed a Generalized Efficient Long-Range Attention
+Network (GELAN) block that optimizes the balance between parameter
+count, complexity, accuracy, and inference speed, enabling users to
+select the best computational blocks for various devices.
+The recently proposed YOLOv10 [29] further builds upon predecessors and improves the inference speed by eliminating the non-maxsuppression post-processing step which only picks the most probable
+bounding box out of 1000s of boxes produced by OD model. The
+authors proposed a consistent dual assignment strategy where a oneto-one assignment head is introduced in addition to a one-to-many
+head [30] with an identical structure. Both heads are jointly optimized
+during the training process by leveraging rich features; however, only
+a single head is employed during inference to enhance inference speed.
+Additionally, the authors reduced the number of trainable parameters
+by meticulously analyzing each trainable block and eliminating those
+that do not contribute significantly to overall efficiency. This optimization resulted in performance comparable to that of the YOLOv9-c
+variant, despite a reduction of 46% in trainable parameters. Section 2.3
+discusses using these OD methods in the PPE detection for human
+safety.
+
+They analyzed the geometric relationships between the key points and
+detected PPE to assess compliance. They used the GDUT-HWD dataset
+for all their experiments. Zhafran et al. [11] explored the Fast RCNN [38] architecture for checking masks, gloves, hardhats, and vests,
+noting a decrease in accuracy with greater distance and changes in
+lighting conditions using the manually collected laboratory data. Additionally, several studies have focused on detecting protective masks
+due to the Coronavirus Disease (COVID-19) pandemic. Loey et al. [39]
+used YOLOv2 while [40] combined SSD [33] with MobileNetV2 [41]
+for medical mask detection during COVID-19.
+Ferdous and Ahsan [42] used YOLOX [43] OD model on the CHV
+dataset. Kim et al. [44] scrapped the internet to collect a dataset of
+4844 images and manually annotated them into 3 classes, heavy, PPE,
+and worker to train YOLOv5 [23] and YOLOv8 [45]. Some other relevant works using OD for PPE detection include Lung and Wang [46],
+Xiang et al. [13], Di et al. [47], Han et al. [48], and Azizi et al. [49].
+Some traditional approaches include combining the Histogram of
+Oriented Gradients with the Circle Hough Transform algorithms [50].
+Li et al. [51] implemented a radiomics-based method for helmet detection, while Mneymneh et al. [52] introduced a motion detection-based
+system that subsequently identifies workers and hardhats. Balakrishnan
+et al. [53] designed a software system that includes an IoT module
+and Microsoft Azure’s Custom Vision AI and Intelligent AI Services to
+detect safety glasses in lab settings. Amazon has also introduced the
+proprietary Amazon Rekognition PPE detection system [54].
+It is evident that the majority of studies have been motivated by
+the specific needs of the construction industry, which continues to be
+one of the least digitized sectors and experiences a high incidence of
+fatal injuries. While these studies primarily concentrate on particular
+types of PPE, such as helmets, vests, and masks, the requirements of
+other industries remain largely underexplored. To the authors’ knowledge, no comprehensive study has been conducted on PPE compliance
+within the manufacturing sector. Instead, existing research has targeted
+individual PPE types pertinent to specific industries. These studies typically employed a single architecture on custom or small-scale datasets,
+complicating direct comparisons due to the variations in the datasets
+utilized for training.
+This study represents the first effort to comprehensively encompass
+and directly benchmark recent deep learning object detection architectures, offering an objective comparison facilitated by a newly developed
+dataset. The proposed object detection methodology aims to enhance
+compliance efficiency with multiple types of PPE across different body
+regions. Additionally, this research introduces a modular framework for
+PPE compliance that is applicable to various types of PPE and body
+parts.
+
+2.3. Object Detection (OD) for PPE detection
+Most prior studies concentrating on the utilization of OD for PPE
+detection have predominantly focused on applications within construction engineering, specifically aimed at verifying the use of hard hats
+and safety vests. Isailovic et al. [8] and Vukicevic et al. [12] proposed
+the PPE compliance using a two-stage approach by using a keypoint
+detector to detect regions and then passing these regions to the binary
+classification or OD model for further PPE detection. They used the
+images from Pictor-PPE [5] and hardhat dataset [31] to achieve this
+objective.
+Wu et al. [32] used the Single Stage Detector (SSD) [33] architecture to identify hardhats of different colors on construction sites.
+They collected the novel GDUT-HWD dataset to train the model. Delhi
+et al. [34] and Tran et al. [35] employed YOLOv3 to detect hardhats
+and safety jackets in the construction environment and further used
+it to check for PPE compliance on various body parts [35] labeling
+safe and not-safe to each worker. They gathered the data from web
+sources. Otgonbold et al. [10] compared the performance of multiple
+OD models for detecting 6 different classes from person, helmet, head,
+and face on the SHEL5K dataset [10]. Nath et al. [5] used different
+combinations of OD approaches to address worker safety and PPE
+compliance. The authors initially detected the hard, vest, and worker
+and passed these to Machine Learning (ML) classifier, while in another
+approach, they trained the model to predict the state of the PPE. They
+passed the cropped RoI for a person to another CNN classifier for PPE
+classification. The Pictor-PPE dataset [5] is publicly available. Chen
+and Demachi [36] introduced a method using OpenPose [37] for body
+landmark detection and YOLOv3 [21] OD model for PPE detection.
+
+3. SH17 dataset
+Existing datasets for PPE detection frequently concentrate on specific scenarios, such as the detection of helmets, and may not adequately represent the diverse situations encountered in real-world
+industrial environments. In this study, we introduce the Safe Human
+dataset, which comprises 17 distinct objects, hereafter referred to
+177
+
+Journal of Safety Science and Resilience 6 (2025) 175–185
+
+H.M. Ahmad and A. Rahimi
+
+Fig. 1. Samples from the proposed SH17 Dataset. Best viewed online.
+
+as the SH17 dataset. We collected images from the Pexels9 website,
+showcasing a variety of human activities across different industrial
+operations. Samples from the dataset are presented in Fig. 1. The
+subsequent sections will elaborate on the data collection process, annotation procedures, and additional details regarding the curation of
+this dataset.
+
+any remaining mislabeling. All annotators employed DarkLabel11 for
+data annotation, while the graduate student utilized LabelImg.12 The
+choice of annotation tool was based on personal preference and did
+not affect the quality of the annotations.
+
+3.1. Collection process
+
+The objects were categorized into 17 classes, each representing a
+specific body part and the requisite PPE items for safety. These classes
+were selected with the objective of enabling downstream applications
+to disregard irrelevant categories while still encompassing a wide range
+of scenarios in industrial manufacturing. The complete list of classes
+and their definitions is provided in Table 2. Additional tags associated
+with each class, designed to correspond with some of the classes in
+earlier datasets, were also included with each annotation and released
+as part of the extended version of the dataset. These tags are detailed
+in Table 2 and may be utilized by advanced users during training
+for downstream tasks. The metadata for each image sample was also
+extracted and provided with the dataset. The details are presented in
+Appendix A.
+
+3.3. Categories
+
+Many open-source datasets are derived from platforms such as
+Flickr10 or compiled through web crawling using search engines such as
+Google or Bing. However, such data can be noisy and often necessitates
+substantial cleaning efforts, as images may be subject to varying licensing conflicts, leading to instances where studies do not publicly share
+their datasets. To facilitate a more streamlined process, we sourced
+images from Pexels, which provides clear usage rights for all its images.
+To identify relevant images, we employed multiple queries, including
+terms such as manufacturing worker, industrial worker, human worker,
+and labor. The tags associated with Pexels images were found to be
+reasonably accurate. After eliminating duplicate samples, we acquired
+approximately 11,000 images, of which around 26% were devoid of
+objects from our target classes. These empty images were excluded
+during the labeling process, resulting in a final dataset comprising 8099
+images. The dataset demonstrates significant diversity, representing
+manufacturing environments globally, thereby minimizing potential
+regional or racial biases.
+
+3.4. Data details
+The original images extracted from Pexels have been provided in
+their native resolution, with a maximum image size of 8192 × 5462
+and a minimum size of 1920 × 1002. The dataset comprises both
+landscape and portrait-style images, with each image containing an
+average of 9.38 instances. Annotations have been supplied in both
+Pascal VOC [55] and YOLO [19] formats to ensure compatibility with
+state-of-the-art models. Ears and earmuffs, which are considerably
+smaller objects in relation to a person, have also been labeled, thereby
+including objects of various sizes within the dataset. A total of 39,764
+annotations contain less than 1% of the area, while 59,025 annotations
+account for less than 5% of the image area. Examples of all object sizes
+
+3.2. Annotation process
+The annotation process engaged four human annotators, three initially completing the annotations. The team supervisor subsequently
+verified and corrected any discrepancies in the annotations. Finally, a
+graduate student conducted a thorough final verification and rectified
+
+9
+10
+
+11
+
+https://www.pexels.com/
+https://www.flickr.com/
+
+12
+
+178
+
+https://github.com/darkpgmr/DarkLabel
+https://github.com/HumanSignal/labelImg
+
+Journal of Safety Science and Resilience 6 (2025) 175–185
+
+H.M. Ahmad and A. Rahimi
+Table 2
+List of all the annotated classes and their counts.
+ID
+
+Name
+
+Additional tags
+
+Instances
+
+1
+
+Person
+
+13 802
+
+Uses visible features for classification.
+
+2
+
+Head
+
+male, female,
+children
+–
+
+11 985
+
+3
+
+Face
+
+–
+
+8950
+
+4
+
+Glasses
+
+1945
+
+5
+6
+7
+
+Face-mask-medical
+Face-guard
+Ear
+
+on, off, safety,
+vision
+on, off
+on, off
+
+Includes any view of the head: front, back,
+top or else.
+Only classified as visible when the nose is
+visible.
+Detection of safety glasses.
+
+8
+
+Earmuffs
+
+on, off
+
+318
+
+9
+
+Hands
+
+10
+11
+
+Gloves
+Foot
+
+on, off
+
+2790
+796
+
+12
+
+Shoes
+
+on, off, safety, other
+
+4560
+
+13
+14
+
+Safety-vest
+Tools
+
+on, off
+on, off
+
+530
+4647
+
+15
+
+Helmet
+
+927
+
+16
+17
+
+Medical-suit
+Safety-suit
+
+on, off, white, red,
+black, yellow, blue
+on, off
+on, off
+
+Detection of medical face masks
+Detection of whether faceguards
+Focused on the ears for safety equipment
+detection.
+Detection of earmuffs. Over-Ear-Headphones
+are labeled as earmufs.
+Focus on the hands for safety equipment
+detection.
+Detection of gloves.
+Visible when there are no shoes, and each
+foot is annotated regardless of with or
+without socks.
+Shoes detection. Safety: Includes safety
+shoes and thick joggers. Others: slippers,
+sneakers, or other types of footwear.
+Detection of safety vests.
+Detection of tools being held; on means in
+hand. If the tool is present in the scene but
+not in hand, it’s off. Pencils and laptops are
+not considered tools.
+tags contain the color of a helmet as well.
+
+155
+530
+
+Detection of medical suits
+Detection of safety suits
+
+669
+134
+7730
+
+15 850
+
+Description
+
+Note: Tag off means the item is present in the scene but not worn by the person, while on means the item is present and
+worn by the person.
+
+are illustrated in Fig. 1. The dataset includes the highest number of instances for hands, totaling 15,850, which constitutes 20.9% of the overall instances. The helmet class contains 927 instances, approximately
+1.2% of the dataset, while the faceguard class comprises 134 instances,
+representing the lowest occurrence at 0.2%. A complete list of instances
+for each class is provided in Table 2. Additionally, Fig. 2 presents
+the distribution of all classes, their respective instances, and their
+percentage in the dataset, illustrating an imbalance in class distribution.
+3.5. Evaluation metrics
+Object detection models are evaluated using several metrics to
+assess their performance. Common metrics used by Microsoft Common Objects in Context (MS-COCO) dataset [56] and Pascal VOC
+dataset [55] include Precision (P), Recall (R), and Mean Average Precision (mAP).
+Precision (P) measures the proportion of correctly identified objects
+among all objects detected by the model and is calculated as
+
+Fig. 2. Distribution of all class instances. The percentage of each class is shown at the
+top of each bar.
+
+True Positive
+Precision =
+True Positive + False Positive
+Recall (R), on the other hand, quantifies the ability of the model to
+detect all relevant objects in the dataset and is computed as
+Recall =
+
+where 𝑏𝑔 represents the ground truth bounding box, and 𝑏𝑝𝑟𝑒𝑑 denotes
+the bounding box predicted by the OD model. The IoU threshold acts
+as a filter to remove FP bounding boxes with an IoU score below a
+certain threshold. This threshold determines the required accuracy for
+an object to be classified as detected or missed (e.g., IoU ≥ threshold).
+Different models may use various threshold values, such as 0.25, 0.5,
+or 0.75, during evaluation.
+
+True Positive
+True Positive + False Positive
+
+Additionally, Mean Average Precision (mAP) is utilized to evaluate
+the detection accuracy across all classes. This metric is computed based
+on P and R for each class and subsequently averaged to produce an
+overall score. The Intersection over Union (IoU) metric is employed to
+assess the accuracy of object localization, calculating the overlap between the ground truth bounding boxes (𝑏𝑔 ) and the model’s predicted
+bounding boxes (𝑏𝑝𝑟𝑒𝑑 ) as follows:
+IoU =
+
+4. Experimentation and discussion
+Multiple OD models were trained using various size variants of
+YOLOv8, YOLOv9, and YOLOv10 for benchmarking purposes. The
+dataset was divided into 80% for training and 20% for testing. Default
+
+Area(𝑏𝑝𝑟𝑒𝑑 ∩ 𝑏𝑔 )
+Area(𝑏𝑝𝑟𝑒𝑑 ∪ 𝑏𝑔 )
+179
+
+Journal of Safety Science and Resilience 6 (2025) 175–185
+
+H.M. Ahmad and A. Rahimi
+
+Fig. 3. Training metrics of YOLOv9-e model that performs best among all.
+Table 3
+Comparison of the models trained on SH17. Bold represents the best.
+
+hyperparameters, as suggested by the respective authors in their opensource codebase,13 were utilized. Transfer learning was employed to
+adapt a pre-trained model, initially trained on the MS-COCO dataset,
+which was then trained on the SH17 dataset for 200 epochs. The
+training hyperparameters were aligned with those presented in [45].
+All models were trained on a fixed image size of 640 rather than the
+original high-quality images due to memory limitations imposed by
+two NVIDIA RTX GPUs, with batch sizes ranging from 128 for the
+nano models to 32 for larger scale models. A mosaic of four images,
+along with horizontal flipping, was employed for data augmentation,
+and Non-Max-Suppression (NMS) was applied for post-processing the
+outputs of the YOLOv8 and YOLOv9 model variants. The results of
+the model training were consolidated in Table 3, evaluated on a separate test set. As noted, YOLOv9-e demonstrated the best performance
+among all variants, achieving 70.9% mAP@50 and 48.7% mAP50-95.
+This model comprises 58.1M parameters, in contrast to the next best
+YOLOv8-x, which contains 68.2M parameters, representing an effective
+reduction of 15% in the number of parameters. Furthermore, YOLOv9c exhibited comparable performance to YOLOv8-l while utilizing 32%
+fewer trainable parameters. Similarly, YOLOv10-x demonstrated comparable performance to YOLOv9-c, with a reduction of 15% in trainable
+parameters, significantly decreasing both training and inference times.
+The training metrics for the YOLOv9-e model, identified as the bestperforming model on the SH17 dataset, are presented in Fig. 3. It was
+observed that the training of the model plateaus at approximately 170
+epochs, as the mAP50 does not show any improvement beyond this
+point. The class-wise accuracy of the YOLOv9-e model on the randomly
+
+13
+
+Model
+
+Params
+
+Images
+
+Instances
+
+𝑃
+
+𝑅
+
+mAP 50
+
+mAP 50-95
+
+Yolo-8-n
+Yolo-8-s
+Yolo-8-m
+Yolo-8-l
+Yolo-8-x
+
+3.2
+11.2
+25.9
+43.7
+68.2
+
+1620
+1620
+1620
+1620
+1620
+
+15 358
+15 358
+15 358
+15 358
+15 358
+
+67.5
+81.5
+77.1
+76.7
+77.1
+
+53.6
+55.7
+60.5
+62.9
+63.1
+
+58.0
+63.7
+66.6
+68.0
+69.3
+
+36.6
+41.7
+45.7
+47.0
+47.2
+
+Yolo-9-t
+Yolo-9-s
+Yolo-9-m
+Yolo-9-c
+Yolo-9-e
+
+2.0
+7.2
+20.1
+25.5
+58.1
+
+1620
+1620
+1620
+1620
+1620
+
+15 358
+15 358
+15 358
+15 358
+15 358
+
+75.0
+73.6
+77.4
+79.6
+81.0
+
+52.6
+60.2
+62.0
+60.8
+65.0
+
+58.5
+65.3
+68.6
+67.7
+70.9
+
+37.5
+42.9
+46.5
+46.5
+48.7
+
+Yolo-10-n
+Yolo-10-s
+Yolo-10-m
+Yolo-10-b
+Yolo-10-l
+Yolo-10-x
+
+2.3
+7.2
+15.4
+19.1
+24.4
+29.5
+
+1620
+1620
+1620
+1620
+1620
+1620
+
+15 358
+15 358
+15 358
+15 358
+15 358
+15 358
+
+66.8
+75.8
+71.4
+77.7
+76.0
+76.8
+
+53.2
+57.0
+61.4
+59.1
+61.8
+62.8
+
+57.2
+62.7
+65.7
+65.8
+67.4
+67.8
+
+35.9
+40.9
+43.8
+45.1
+46.0
+46.7
+
+sampled test set is detailed in Table 4. The hands class, which contains
+the most samples, demonstrates strong performance with an mAP of
+89.8%. The samples for the tools and foot classes exhibit considerable
+variation in types, including safety shoes, slippers, joggers, and runners,
+while tools can encompass a wide range of items that a person may be
+utilizing. This variability has resulted in these classes exhibiting lower
+mAP scores.
+These benchmarks further underscore the results reported in [28,
+29,45], where YOLOv9 models demonstrate comparable performance
+with reduced parameters attributed to the implementation of PGI and
+GELAN. The YOLOv10 model encounters difficulties with small objects,
+
+https://github.com/ultralytics/ultralytics
+180
+
+Journal of Safety Science and Resilience 6 (2025) 175–185
+
+H.M. Ahmad and A. Rahimi
+
+Fig. 4. Visual representation of the predictions made by different models; YOLOv8-n, YOLOv8-m, YOLOv8-x, YOLOv9-e. Best viewed online.
+
+as the SH17 dataset comprises 52% of objects that occupy less than 1%
+of the area (as explained in Section 3.4). Fig. 4 illustrates some visual
+differences among the models: YOLOv8-n, YOLOv8-m, YOLOv8-x, and
+YOLOv9-e. In sample (2) of Fig. 4, both YOLOv8-m and YOLOv8-x
+made false positive predictions regarding the tool on the ground. For
+sample (3), the YOLOv8-n model produced a false positive prediction
+for the face class. In row 5, all models failed to detect the tool held by
+the worker. The original labeled samples are referenced in Fig. 1.
+The efficacy of the model was verified using the SH17 dataset in
+conjunction with cross-domain datasets. The Pictor-PPE dataset [5]
+was selected to validate the performance of the YOLOv9-e model. This
+dataset comprises only three classes: worker, hat, and vest, which were
+mapped to the Person, Helmet, and Safety-vest classes of SH17, respectively. All publicly available images in the dataset were utilized for
+validation, resulting in a mAP of 58.8% for YOLOv9-e. This indicates
+that the trained models can be effectively employed for PPE compliance
+in manufacturing environments. Although the SH17 dataset contains
+the fewest samples for the safety-vest class, it still achieves a mAP of
+35.5% at 50. The complete results are summarized in Table 5. Fig.
+
+5 presents the confusion matrix for the entire Pictor-PPE dataset as
+evaluated by YOLOv9-e. It is evident that the person class is occasionally classified as background, while the helmet class is frequently
+misidentified as the head class. Visual results are also provided in Fig. 6.
+5. Conclusion
+Ensuring human safety in manufacturing environments is a
+paramount concern, particularly in maintaining PPE compliance. In this
+study, the SH17 dataset was introduced and open-sourced, comprising
+8099 annotated images across 17 distinct classes that represent various
+PPE items and body parts. This dataset is freely available for research
+purposes and aims to advance the field of PPE detection in industrial
+settings.
+To validate the utility of the SH17 dataset, several models were
+benchmarked, with YOLOv9-e achieving the highest performance. Additionally, the generalization capability of the trained model was tested
+using the Pictor-PPE dataset, with results indicating that the model is
+181
+
+Journal of Safety Science and Resilience 6 (2025) 175–185
+
+H.M. Ahmad and A. Rahimi
+
+Fig. 5. Confusion Matrix of all the instances of Pictor-PEE dataset.
+
+Fig. 6. Visual results of inference on Pictor-PPE dataset. Best viewed online.
+
+well-suited for deployment in industrial environments to detect and
+ensure PPE compliance.
+Looking ahead, future work could focus on enhancing the detection
+performance of minority classes within the dataset. This could be
+
+accomplished through the development of specialized models and the
+application of customized training methodologies. Such advancements
+are anticipated to further enhance the applicability of PPE detection
+systems in diverse and challenging industrial environments.
+182
+
+Journal of Safety Science and Resilience 6 (2025) 175–185
+
+H.M. Ahmad and A. Rahimi
+Table 4
+Class-wise accuracy of YOLOv9-e model.
+Class
+
+Table A.1
+Metadata format for the dataset.
+
+Images
+
+Instances
+
+P
+
+R
+
+mAP 50
+
+mAP 50-95
+
+Field
+
+Description
+
+1620
+1284
+1515
+1314
+1155
+987
+320
+455
+254
+323
+93
+75
+64
+45
+38
+28
+30
+23
+
+15 358
+3212
+2734
+2427
+1855
+1612
+956
+923
+529
+398
+154
+151
+149
+97
+49
+45
+43
+24
+
+81.0
+91.4
+90.9
+94.8
+96.0
+91.2
+79.2
+67.4
+81.6
+87.4
+81.3
+88.8
+51.7
+66.4
+79.6
+65.7
+86.0
+76.8
+
+65.0
+83.9
+89.2
+89.1
+88.1
+75.5
+62.8
+39.1
+58.9
+72.6
+67.8
+73.2
+22.1
+55.0
+46.9
+53.3
+65.1
+62.5
+
+70.9
+89.8
+92.1
+93.5
+93.8
+84.3
+70.8
+43.2
+66.5
+76.4
+77.0
+75.5
+29.3
+57.7
+57.1
+58.5
+68.5
+71.7
+
+48.7
+64.8
+77.9
+74.3
+73.8
+55.0
+43.2
+27.6
+43.5
+46.9
+57.6
+49.2
+14.0
+38.1
+40.5
+38.3
+40.6
+42.8
+
+Unique Identifier
+Width and Height
+URL
+Photographer Name
+Photographer URL
+
+Unique code for each image for identification.
+Dimensions of the image, specified in pixels.
+Web address where the image can be accessed.
+Name of the individual who captured the image.
+Web address to the photographer’s portfolio or
+profile.
+Unique identifier for the photographer, used for
+reference or database purposes.
+Average color in the hexadecimal code.
+Origin from which the image was obtained.
+Indicates whether the image has been marked as
+liked or favored on the online platform, a boolean
+value.
+Summary of the image’s content, context, or
+theme.
+
+all
+hands
+person
+head
+face
+ear
+shoes
+tool
+gloves
+glasses
+helmet
+face-mask
+foot
+safety-vest
+ear-mufs
+safety-suit
+medical-suit
+face-guard
+
+Photographer ID
+Average Color
+Source
+Liked
+
+Description
+
+CRediT authorship contribution statement
+Table 5
+Class-wise accuracy of YOLOv9e model on the Pictor-PPE dataset [5].
+Class
+
+Images
+
+Instances
+
+654
+654
+451
+12
+
+3,477
+2,080
+1,369
+28
+
+all
+person
+helmet
+safety-vest
+
+P
+
+R
+
+mAP 50
+
+mAP 50-95
+
+73.5
+83.6
+94.6
+42.4
+
+50.3
+80.7
+23.7
+46.4
+
+58.9
+85.5
+55.5
+35.5
+
+37.6
+61.6
+30.0
+21.2
+
+Hafiz Mughees Ahmad: Writing – original draft, Visualization, Validation, Software, Resources, Methodology, Formal analysis, Data curation, Conceptualization. Afshin Rahimi: Writing – review & editing,
+Visualization, Supervision, Software, Resources, Project administration,
+Funding acquisition, Formal analysis.
+Institutional review
+
+Acronyms
+AI
+CIoU
+CNN
+COVID-19
+CV
+DFL
+FP
+
+Not applicable.
+Artificial Intelligence.
+Complete Intersection Over Union.
+Convolutional Neural Network.
+Coronavirus Disease.
+Computer Vision.
+Distribution Focal Loss.
+False Positive.
+
+Funding
+This study is supported by IFIVEO CANADA INC., Mitacs through
+IT16094, Natural Sciences and Engineering Research Council of Canada
+(NSERC) through ALLRP 560406-20, Ontario Center of Innovation
+(OCI) through OCI# 34166, and the University of Windsor, Canada.
+Ethics statements
+
+GELAN
+IoT
+IoU
+mAP
+ML
+MS-COCO
+NMS
+NSERC
+OCI
+OD
+OSH
+OSHA
+P
+PGI
+
+PPE
+R
+R-CNN
+RoI
+SSD
+TP
+YOLO
+
+Generalized Efficient Long-Range
+Attention Network.
+Internet of Thing.
+Intersection over Union.
+Mean Average Precision.
+Machine Learning.
+Microsoft Common Objects in Context.
+Non-Max-Suppression.
+Natural Sciences and Engineering
+Research Council of Canada.
+Ontario Center of Innovation.
+Object Detection.
+Occupational Safety and Health.
+Occupational Safety and Health
+Administration.
+Precision.
+Programmable Gradient Information.
+
+Not applicable because this work does not involve the use of animal
+or human subjects.
+Declaration of competing interest
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to
+influence the work reported in this paper.
+Acknowledgments
+A special thanks to Dario Morle, and Syeda Sitara Wishal Fatima
+from IFIVEO CANADA INC. for their helpful discussions during this
+study.
+Appendix A. SH17 dataset
+
+A.1. Meta data
+
+Personal Protective Equipment.
+Recall.
+Region Proposal Convolutional Neural
+Network.
+Region of Interest.
+Single Stage Detector.
+True Positive.
+You Only Look Once.
+
+The collected meta-data for each image has also been provided,
+which can be utilized to reconstruct the dataset from the source or can
+serve as supplementary data during model training. The list of objects
+and their definitions included in the meta-data is detailed in Table
+A.1. Additionally, scripts for constructing the data from the source are
+available in the SH17 dataset GitHub repository.
+183
+
+Journal of Safety Science and Resilience 6 (2025) 175–185
+
+H.M. Ahmad and A. Rahimi
+Table A.2
+Quantitative analysis of the additional tags with Persons class.
+Male
+
+Female
+
+Children
+
+Total
+
+White
+Black
+Brown
+Asian
+
+2,432
+1,098
+577
+963
+
+2,032
+776
+218
+1,272
+
+37
+7
+12
+52
+
+4,501
+1,881
+807
+2,287
+
+Total
+
+5,070
+
+4,298
+
+1,08
+
+9,476
+
+[2] A. Barlybayev, N. Amangeldy, B. Kurmetbek, I. Krak, B. Razakhova, N. Tursynova, R. Turebayeva, Personal protective equipment detection using YOLOv8
+architecture on object detection benchmark datasets: A comparative study,
+Cogent Eng. 11 (1) (2024) 2333209, http://dx.doi.org/10.1080/23311916.2024.
+2333209.
+[3] B. Naticchia, M. Vaccarini, A. Carbonari, A monitoring system for real-time
+interference control on large construction sites, Autom. Constr. 29 (2013)
+148–160, http://dx.doi.org/10.1016/j.autcon.2012.09.016.
+[4] A. Kelm, L. Laußat, A. Meins-Becker, D. Platz, M.J. Khazaee, A.M. Costin, M.
+Helmus, J. Teizer, Mobile passive Radio Frequency Identification (RFID) portal
+for automated and rapid control of Personal Protective Equipment (PPE) on
+construction sites, Autom. Constr. 36 (2013) 38–52, http://dx.doi.org/10.1016/
+j.autcon.2013.08.009.
+[5] N.D. Nath, A.H. Behzadan, S.G. Paal, Deep learning for site safety: Real-time
+detection of personal protective equipment, Autom. Constr. 112 (2020) 103085,
+http://dx.doi.org/10.1016/j.autcon.2020.103085.
+[6] F. Yu, X. Wang, J. Li, S. Wu, J. Zhang, Z. Zeng, Towards complex real-world
+safety factory inspection: A high-quality dataset for safety clothing and helmet
+detection, 2023, arXiv:2306.02098.
+[7] Occupational Safety and Health Administration (OSHA), Personal Protective
+Equipment, U.S. Department of Labor, 2004.
+[8] V. Isailovic, A. Peulic, M. Djapan, M. Savkovic, A.M. Vukicevic, The compliance
+of head-mounted industrial PPE by using deep learning object detectors, Sci.
+Rep. 12 (1) (2022) 16347, http://dx.doi.org/10.1038/s41598-022-20282-9.
+[9] D. Peng, Z. Sun, Z. Chen, Z. Cai, L. Xie, L. Jin, Detecting heads using feature
+refine net and cascaded multi-scale architecture, in: 2018 24th International
+Conference on Pattern Recognition, ICPR, 2018, pp. 2528–2533, http://dx.doi.
+org/10.1109/ICPR.2018.8545068.
+[10] M.E. Otgonbold, M. Gochoo, F. Alnajjar, L. Ali, T.H. Tan, J.W. Hsieh, P.Y. Chen,
+SHEL5K: An extended dataset and benchmarking for safety helmet detection,
+Sensors 22 (6) (2022) 2315, http://dx.doi.org/10.3390/s22062315.
+[11] F. Zhafran, E.S. Ningrum, M.N. Tamara, E. Kusumawati, Computer vision system
+based for personal protective equipment detection, by using convolutional neural
+network, in: 2019 International Electronics Symposium, IES, 2019, pp. 516–521,
+http://dx.doi.org/10.1109/ELECSYM.2019.8901664.
+[12] A.M. Vukicevic, M. Djapan, V. Isailovic, D. Milasinovic, M. Savkovic, P. Milosevic, Generic compliance of industrial PPE by using deep learning techniques,
+Saf. Sci. 148 (2022) 105646, http://dx.doi.org/10.1016/j.ssci.2021.105646.
+[13] C. Xiang, D. Yin, F. Song, Z. Yu, X. Jian, H. Gong, A fast and robust safety
+helmet network based on a mutilscale swin transformer, Buildings 14 (3) (2024)
+688, http://dx.doi.org/10.3390/buildings14030688.
+[14] H.M. Ahmad, A. Rahimi, K. Hayat, Capacity constraint analysis using object detection for smart manufacturing, 2024, http://dx.doi.org/10.48550/arXiv.2402.
+00243, arXiv:2402.00243.
+[15] J. Wu, N. Cai, W. Chen, H. Wang, G. Wang, Automatic detection of hardhats
+worn by construction personnel: A deep learning approach and benchmark
+dataset, Autom. Constr. 106 (2019) 102894, http://dx.doi.org/10.1016/j.autcon.
+2019.102894.
+[16] njvisionpower, Njvisionpower/Safety-Helmet-Wearing-Dataset, 2024.
+[17] Z. Wang, Y. Wu, L. Yang, A. Thirunavukarasu, C. Evison, Y. Zhao, Fast personal
+protective equipment detection for real construction sites using deep learning
+approaches, Sensors 21 (10) (2021) 3478, http://dx.doi.org/10.3390/s21103478.
+[18] Safety Helmet Detection, https://www.kaggle.com/datasets/andrewmvd/hardhat-detection.
+[19] J. Redmon, S. Divvala, R. Girshick, A. Farhadi, You only look once: Unified, realtime object detection, in: 2016 IEEE Conference on Computer Vision and Pattern
+Recognition, CVPR, IEEE, 2016, pp. 779–788, http://dx.doi.org/10.1109/CVPR.
+2016.91.
+[20] J. Redmon, A. Farhadi, YOLO9000: Better, Faster, Stronger, in: 2017 IEEE
+Conference on Computer Vision and Pattern Recognition, CVPR, IEEE, 2017,
+pp. 6517–6525, http://dx.doi.org/10.1109/CVPR.2017.690.
+[21] J. Redmon, A. Farhadi, Yolov3: An incremental improvement, 2018, arXiv
+Preprint arXiv:1804.02767, ArXiv, arXiv:1804.02767.
+[22] A. Bochkovskiy, C.Y. Wang, H.Y.M. Liao, YOLOv4: Optimal speed and accuracy
+of object detection, 2020, http://dx.doi.org/10.48550/arXiv.2004.10934, arXiv:
+2004.10934.
+[23] G. Jocher, A. Stoken, J. Borovec, NanoCode012, ChristopherSTAN, L. Changyu,
+Laughing, tkianai, A. Hogan, lorenzomammana, yxNONG, AlexWang1900, L.
+Diaconu, Marc, wanghaoyang0106, ml5ah, Doug, F. Ingham, Frederik, Guilhen,
+Hatovix, J. Poznanski, J. Fang, L. Yu, changyu98, M. Wang, N. Gupta, O. Akhtar,
+PetrDvoracek, P. Rai, Ultralytics/Yolov5: V3.1 - Bug fixes and performance
+improvements, Zenodo (2020) http://dx.doi.org/10.5281/zenodo.4154370.
+[24] C. Li, L. Li, H. Jiang, K. Weng, Y. Geng, L. Li, Z. Ke, Q. Li, M. Cheng,
+W. Nie, Y. Li, B. Zhang, Y. Liang, L. Zhou, X. Xu, X. Chu, X. Wei, X. Wei,
+YOLOv6: A single-stage object detection framework for industrial applications,
+2022, arXiv:2209.02976.
+[25] C.Y. Wang, A. Bochkovskiy, H.Y.M. Liao, YOLOv7: Trainable bag-of-freebies
+sets new state-of-the-art for real-time object detectors, in: Proceedings of the
+IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2023, pp.
+7464–7475.
+
+Table A.3
+Sorted list of instances in each class in Train
+and Test Set.
+Class
+
+Train
+
+Test
+
+face-guard
+medical-suit
+safety-suit
+ear-mufs
+safety-vest
+face-mask-medical
+foot
+helmet
+glasses
+gloves
+shoes
+tools
+ear
+face
+head
+person
+hands
+
+110
+114
+195
+269
+433
+519
+610
+773
+1,547
+2,261
+3,604
+3,724
+6,118
+7,095
+9,558
+11,068
+12,638
+
+24
+43
+45
+49
+97
+151
+149
+154
+398
+529
+956
+923
+1,612
+1,855
+2,427
+2,734
+3,212
+
+A.2. Person demographics
+In addition to the bounding boxes representing the Persons class,
+additional tags based on visible features within the images have been
+included. While these tags are primarily derived from observable characteristics, some inaccuracies may be present, as visual features are
+not consistently reliable indicators. Nonetheless, these tags have been
+incorporated to identify and mitigate potential biases related to gender
+or ethnic representation. The tags encompass categories such as male,
+female, children, and various ethnic backgrounds, including Black,
+Brown, White, and Asian. A quantitative analysis of these tags is
+provided in Table A.2.
+A.3. Train test split
+In this study 80% of the data was allocated for training purposes,
+while 20% was designated for testing. A separate list of the training
+and test files is provided in the SH17 dataset GitHub repository. The
+complete list of instances in both the training and test sets is presented
+in Table A.3.
+Appendix B. Supplementary materials
+Supporting data is available at SH17 dataset GitHub repository.
+Data availability
+The data presented in this study are available in SH17 dataset
+GitHub repository at https://github.com/ahmadmughees/sh17dataset.
+
+References
+[1] I. Sutton, Chapter 6 - Personal protective equipment, in: I. Sutton (Ed.), Plant
+Design and Operations, Gulf Publishing Company, Oxford, 2015, pp. 127–137,
+http://dx.doi.org/10.1016/B978-0-323-29964-0.00006-8.
+184
+
+Journal of Safety Science and Resilience 6 (2025) 175–185
+
+H.M. Ahmad and A. Rahimi
+[26] Z. Zheng, P. Wang, W. Liu, J. Li, R. Ye, D. Ren, Distance-IoU loss: Faster
+and better learning for bounding box regression, in: Proceedings of the AAAI
+Conference on Artificial Intelligence, vol. 34, 2020, pp. 12993–13000.
+[27] X. Li, W. Wang, L. Wu, S. Chen, X. Hu, J. Li, J. Tang, J. Yang, Generalized
+focal loss: Learning qualified and distributed bounding boxes for dense object
+detection, Adv. Neural Inf. Process. Syst. 33 (2020) 21002–21012.
+[28] C.Y. Wang, I.H. Yeh, H.Y.M. Liao, YOLOv9: Learning what you want to learn
+using programmable gradient information, 2024, http://dx.doi.org/10.48550/
+arXiv.2402.13616, arXiv:2402.13616.
+[29] A. Wang, H. Chen, L. Liu, K. Chen, Z. Lin, J. Han, G. Ding, YOLOv10: Realtime end-to-end object detection, 2024, http://dx.doi.org/10.48550/arXiv.2405.
+14458, arXiv:2405.14458.
+[30] Y. Chen, Q. Chen, Q. Hu, J. Cheng, DATE: Dual assignment for end-to-end fully
+convolutional object detection, 2022, https://arxiv.org/abs/2211.13859v2.
+[31] L. Xie, Hardhat, Harvard Dataverse, 2019, http://dx.doi.org/10.7910/DVN/
+7CBGOS.
+[32] J. Wu, N. Cai, W. Chen, H. Wang, G. Wang, Automatic detection of hardhats
+worn by construction personnel: A deep learning approach and benchmark
+dataset, Autom. Constr. 106 (2019) 102894, http://dx.doi.org/10.1016/j.autcon.
+2019.102894.
+[33] W. Liu, D. Anguelov, D. Erhan, C. Szegedy, S. Reed, C.Y. Fu, A.C. Berg, SSD:
+Single Shot MultiBox Detector, in: ECCV, vol. 9905, 2016, pp. 21–37, http:
+//dx.doi.org/10.1007/978-3-319-46448-0_2, arXiv:1512.02325.
+[34] V.S.K. Delhi, R. Sankarlal, A. Thomas, Detection of Personal Protective Equipment (PPE) compliance on construction site using computer vision based deep
+learning techniques, Front. Built Environ. 6 (2020).
+[35] Q.H. Tran, T.L. Le, S.H. Hoang, A fully automated vision-based system for realtime personal protective detection and monitoring, KICS Korea-Vietnam Int. Jt.
+Work Commun. Inf. Sci. 2019 (1) (2019) 6.
+[36] S. Chen, K. Demachi, A vision-based approach for ensuring proper use of
+Personal Protective Equipment (PPE) in decommissioning of Fukushima Daiichi
+nuclear power station, Appl. Sci. 10 (15) (2020) 5129, http://dx.doi.org/10.
+3390/app10155129.
+[37] Z. Cao, T. Simon, S.E. Wei, Y. Sheikh, Realtime multi-person 2D pose estimation
+using part affinity fields, in: 2017 IEEE Conference on Computer Vision and
+Pattern Recognition, CVPR, IEEE, 2017, pp. 1302–1310, http://dx.doi.org/10.
+1109/CVPR.2017.143.
+[38] R. Girshick, Fast R-cnn, in: Proceedings of the IEEE International Conference on
+Computer Vision, 2015, pp. 1440–1448.
+[39] M. Loey, G. Manogaran, M.H.N. Taha, N.E.M. Khalifa, Fighting against COVID19: A novel deep learning model based on YOLO-v2 with ResNet-50 for medical
+face mask detection, Sustainable Cities Soc. 65 (2021) 102600, http://dx.doi.
+org/10.1016/j.scs.2020.102600.
+[40] P. Nagrath, R. Jain, A. Madan, R. Arora, P. Kataria, J. Hemanth, SSDMNV2:
+A real time DNN-based face mask detection system using single shot multibox
+detector and MobileNetV2, Sustainable Cities Soc. 66 (2021) 102692, http:
+//dx.doi.org/10.1016/j.scs.2020.102692.
+[41] M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, L.C. Chen, MobileNetV2: Inverted
+residuals and linear bottlenecks, in: 2018 IEEE/CVF Conference on Computer
+Vision and Pattern Recognition, IEEE, 2018, pp. 4510–4520, http://dx.doi.org/
+10.1109/CVPR.2018.00474.
+
+[42] M. Ferdous, S.M.M. Ahsan, PPE detector: A YOLO-based architecture to detect
+personal protective equipment (PPE) for construction sites, PeerJ Comput. Sci.
+8 (2022) e999, http://dx.doi.org/10.7717/peerj-cs.999.
+[43] Z. Ge, S. Liu, F. Wang, Z. Li, J. Sun, YOLOX: Exceeding YOLO series in 2021,
+2021, arXiv:2107.08430 [cs] arXiv:2107.08430.
+[44] K. Kim, K. Kim, S. Jeong, Application of YOLO v5 and v8 for recognition of
+safety risk factors at construction sites, Sustainability 15 (20) (2023) 15179,
+http://dx.doi.org/10.3390/su152015179.
+[45] G. Jocher, A. Chaurasia, J. Qiu, YOLO by ultralytics, 2023, URL: https://github.
+com/ultralytics/ultralytics.
+[46] L.W. Lung, Y.R. Wang, Applying deep learning and single shot detection in
+construction site image recognition, Buildings 13 (4) (2023) 1074, http://dx.
+doi.org/10.3390/buildings13041074.
+[47] B. Di, L. Xiang, Y. Daoqing, P. Kaimin, MARA-YOLO: An efficient method
+for multiclass personal protective equipment detection, IEEE Access 12 (2024)
+24866–24878, http://dx.doi.org/10.1109/ACCESS.2024.3365504.
+[48] S. Han, W. Park, K. Jeong, T. Hong, C. Koo, Utilizing synthetic images to enhance
+the automated recognition of small-sized construction tools, Autom. Constr. 163
+(2024) 105415, http://dx.doi.org/10.1016/j.autcon.2024.105415.
+[49] R. Azizi, M. Koskinopoulou, Y. Petillot, Comparison of machine learning approaches for robust and timely detection of PPE in construction sites, Robotics
+13 (2) (2024) 31, http://dx.doi.org/10.3390/robotics13020031.
+[50] A.H.M. Rubaiyat, T.T. Toma, M. Kalantari-Khandani, S.A. Rahman, L. Chen, Y.
+Ye, C.S. Pan, Automatic detection of helmet uses for construction safety, in: 2016
+IEEE/WIC/ACM International Conference on Web Intelligence Workshops (WIW),
+2016, pp. 135–142, http://dx.doi.org/10.1109/WIW.2016.045.
+[51] K. Li, X. Zhao, J. Bian, M. Tan, Automatic safety helmet wearing detection,
+in: 2017 IEEE 7th Annual International Conference on CYBER Technology in
+Automation, Control, and Intelligent Systems (CYBER), 2017, pp. 617–622,
+http://dx.doi.org/10.1109/CYBER.2017.8446080.
+[52] B.E. Mneymneh, M. Abbas, H. Khoury, Vision-based framework for intelligent
+monitoring of Hardhat wearing on construction sites, J. Comput. Civ. Eng. 33
+(2) (2019) 04018066, http://dx.doi.org/10.1061/(ASCE)CP.1943-5487.0000813.
+[53] B. Balakreshnan, G. Richards, G. Nanda, H. Mao, R. Athinarayanan, J. Zaccaria,
+PPE compliance detection using artificial intelligence in learning factories,
+Learning Factories across the Value Chain – from Innovation to Service –
+The 10th Conference on Learning Factories 2020, Procedia Manuf. 45 (2020)
+277–282, http://dx.doi.org/10.1016/j.promfg.2020.04.017.
+[54] Amazon Web Services, Detecting personal protective equipment - Amazon
+rekognition. https://docs.aws.amazon.com/rekognition/latest/dg/ppe-detection.
+html.
+[55] M. Everingham, L.V. Gool, C.K.I. Williams, J. Winn, A. Zisserman, The Pascal
+Visual Object Classes (VOC) challenge, Int. J. Comput. Vis. 88 (2) (2010)
+303–338, http://dx.doi.org/10.1007/s11263-009-0275-4.
+[56] T.Y. Lin, M. Maire, S. Belongie, L. Bourdev, R. Girshick, J. Hays, P. Perona, D.
+Ramanan, C.L. Zitnick, P. Dollár, Microsoft COCO: Common objects in context,
+2015, http://dx.doi.org/10.48550/arXiv.1405.0312, arXiv:1405.0312.
+
+185
+
+
