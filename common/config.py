@@ -40,6 +40,7 @@ class UIConfig:
     fullscreen: bool
     font_scale: float
     box_thickness: int
+    enabled: bool = True
     show_fps: bool = True
 
 
@@ -50,6 +51,9 @@ class RuntimeConfig:
     frame_height: int
     save_hard_samples: bool = True
     hard_sample_dir: str = "artifacts/hard_samples"
+    max_hard_samples: int = 0
+    max_hard_sample_mb: int = 0
+    async_cloud_offload: bool = False
 
 
 @dataclass
@@ -57,6 +61,14 @@ class NetworkConfig:
     bind_host: str
     bind_port: int
     cloud_base_url: str
+
+
+@dataclass
+class StreamConfig:
+    enabled: bool = False
+    bind_host: str = "0.0.0.0"
+    bind_port: int = 8081
+    jpeg_quality: int = 80
 
 
 @dataclass
@@ -78,6 +90,7 @@ class ProfileConfig:
     ui: UIConfig
     runtime: RuntimeConfig
     network: NetworkConfig
+    stream: StreamConfig
     ppe: PPEConfig
 
 
@@ -106,6 +119,7 @@ def load_profile(path: str | Path) -> ProfileConfig:
     ui = raw["ui"]
     runtime = raw["runtime"]
     network = raw["network"]
+    stream = raw.get("stream", {})
     ppe = raw["ppe"]
 
     return ProfileConfig(
@@ -146,6 +160,7 @@ def load_profile(path: str | Path) -> ProfileConfig:
             fullscreen=bool(_require(ui, "fullscreen")),
             font_scale=float(_require(ui, "font_scale")),
             box_thickness=int(_require(ui, "box_thickness")),
+            enabled=bool(ui.get("enabled", True)),
             show_fps=bool(ui.get("show_fps", True)),
         ),
         runtime=RuntimeConfig(
@@ -154,11 +169,20 @@ def load_profile(path: str | Path) -> ProfileConfig:
             frame_height=int(_require(runtime, "frame_height")),
             save_hard_samples=bool(runtime.get("save_hard_samples", True)),
             hard_sample_dir=str(runtime.get("hard_sample_dir", "artifacts/hard_samples")),
+            max_hard_samples=int(runtime.get("max_hard_samples", 0)),
+            max_hard_sample_mb=int(runtime.get("max_hard_sample_mb", 0)),
+            async_cloud_offload=bool(runtime.get("async_cloud_offload", False)),
         ),
         network=NetworkConfig(
             bind_host=str(_require(network, "bind_host")),
             bind_port=int(_require(network, "bind_port")),
             cloud_base_url=str(_require(network, "cloud_base_url")),
+        ),
+        stream=StreamConfig(
+            enabled=bool(stream.get("enabled", False)),
+            bind_host=str(stream.get("bind_host", "0.0.0.0")),
+            bind_port=int(stream.get("bind_port", 8081)),
+            jpeg_quality=int(stream.get("jpeg_quality", 80)),
         ),
         ppe=PPEConfig(
             person_class=str(_require(ppe, "person_class")),

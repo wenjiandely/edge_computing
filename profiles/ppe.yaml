@@ -1,7 +1,7 @@
 scenario_name: cloud_edge_ppe_demo
 
 edge_model:
-  model_path: weights/sh17/edge_ncnn/yolov8n_sh17
+  model_path: weights/sh17/edge_ncnn/yolov8n_ncnn_model
   imgsz: 416
   conf: 0.25
   device: cpu
@@ -44,6 +44,9 @@ runtime:
   frame_height: 720
   save_hard_samples: true
   hard_sample_dir: artifacts/hard_samples
+  max_hard_samples: 300
+  max_hard_sample_mb: 512
+  async_cloud_offload: false
 
 network:
   bind_host: 0.0.0.0

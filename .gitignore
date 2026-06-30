@@ -7,4 +7,13 @@ venv/
 artifacts/
 weights/
 captures/
+*.log
+deploy_edge_computing.tar.gz
+Generated Image June 20, 2026 - 6_05PM.jpg
+snapshot_test.jpg
+headers.txt
+docs/*.docx
+docs/*.pdf
+docs/~$*
+docs/*.tmp
 

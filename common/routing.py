@@ -50,6 +50,11 @@ class RoutingDecider:
             reasons.append("small_critical_object")
 
         persons = [item for item in detections if item.cls == self.ppe.person_class]
+        person_conf_by_track_id = {
+            item.track_id: item.conf
+            for item in persons
+            if item.track_id is not None
+        }
         if len(persons) >= 2:
             for index, left in enumerate(persons):
                 for right in persons[index + 1 :]:
@@ -59,7 +64,16 @@ class RoutingDecider:
                 if "crowded_overlap" in reasons:
                     break
 
-        if self.config.risk_first_review and any(status.risk_level in {"medium", "high"} for status in ppe_statuses):
+        should_review_risk = False
+        if self.config.risk_first_review:
+            for status in ppe_statuses:
+                if status.risk_level not in {"medium", "high"}:
+                    continue
+                person_conf = person_conf_by_track_id.get(status.track_id)
+                if person_conf is None or person_conf < threshold:
+                    should_review_risk = True
+                    break
+        if should_review_risk:
             reasons.append("suspected_ppe_violation")
 
         route = "cloud" if reasons else "edge"

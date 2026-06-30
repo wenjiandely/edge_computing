@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass
@@ -38,10 +39,34 @@ def create_camera(source, width: int, height: int) -> FrameSource:
 
     import cv2
 
-    camera = cv2.VideoCapture(source)
-    camera.set(cv2.CAP_PROP_FRAME_WIDTH, width)
-    camera.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
-    if not camera.isOpened():
-        raise RuntimeError(f"Failed to open camera source: {source}")
-    return FrameSource(backend="opencv", capture=camera)
+    def _open_opencv_camera(camera_source) -> object | None:
+        camera = cv2.VideoCapture(camera_source)
+        camera.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+        camera.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+        if camera.isOpened():
+            return camera
+        camera.release()
+        return None
+
+    camera = _open_opencv_camera(source)
+    if camera is not None:
+        return FrameSource(backend="opencv", capture=camera)
+
+    fallback_sources: list[int] = []
+    if isinstance(source, int) or (isinstance(source, str) and str(source).isdigit()):
+        requested = int(source)
+        existing_indices = sorted(
+            int(path.name.replace("video", ""))
+            for path in Path("/dev").glob("video*")
+            if path.name.replace("video", "").isdigit()
+        )
+        fallback_sources = [index for index in existing_indices if 0 <= index <= 9 and index != requested]
+
+    for fallback_source in fallback_sources:
+        camera = _open_opencv_camera(fallback_source)
+        if camera is not None:
+            print(f"Primary camera source {source} unavailable, using fallback source {fallback_source}.", flush=True)
+            return FrameSource(backend="opencv", capture=camera)
+
+    raise RuntimeError(f"Failed to open camera source: {source}")
 

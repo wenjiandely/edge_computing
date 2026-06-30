@@ -46,3 +46,30 @@ class CloudInferenceClient:
         result.stats.roundtrip_ms = (time.perf_counter() - start) * 1000.0
         return result
 
+    def infer_blocking(
+        self,
+        frame_id: int,
+        timestamp: float,
+        frame,
+        edge_summary: dict,
+        jpeg_quality: int,
+    ) -> InferenceResult:
+        ok, encoded = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), int(jpeg_quality)])
+        if not ok:
+            raise RuntimeError("Failed to encode frame before cloud offload.")
+
+        payload = {
+            "frame_id": str(frame_id),
+            "timestamp": f"{timestamp:.6f}",
+            "edge_summary": json.dumps(edge_summary, ensure_ascii=False),
+        }
+        files = {"image": ("frame.jpg", encoded.tobytes(), "image/jpeg")}
+
+        start = time.perf_counter()
+        with httpx.Client(base_url=self.base_url, timeout=self.timeout) as client:
+            response = client.post("/infer", data=payload, files=files)
+            response.raise_for_status()
+            result = InferenceResult.from_dict(response.json())
+        result.stats.roundtrip_ms = (time.perf_counter() - start) * 1000.0
+        return result
+

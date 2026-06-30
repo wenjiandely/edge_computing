@@ -19,7 +19,15 @@ def _draw_text(frame, text: str, origin: tuple[int, int], color: tuple[int, int,
     cv2.putText(frame, text, origin, cv2.FONT_HERSHEY_SIMPLEX, scale, color, 2, cv2.LINE_AA)
 
 
-def draw_overlay(frame, result: InferenceResult, fps: float, threshold: float, font_scale: float, thickness: int):
+def draw_overlay(
+    frame,
+    result: InferenceResult,
+    fps: float,
+    threshold: float,
+    font_scale: float,
+    thickness: int,
+    mode_label: str | None = None,
+):
     for detection in result.detections:
         color = CLASS_COLORS.get(detection.cls, (200, 200, 200))
         x1, y1, x2, y2 = detection.box.as_int()
@@ -29,8 +37,13 @@ def draw_overlay(frame, result: InferenceResult, fps: float, threshold: float, f
             label = f"#{detection.track_id} {label}"
         _draw_text(frame, label, (x1, max(24, y1 - 8)), color, font_scale)
 
-    mode = "DEGRADED" if result.degraded else result.route.upper()
-    mode_color = (0, 70, 255) if result.degraded else ((60, 220, 60) if result.route == "edge" else (0, 210, 255))
+    mode = mode_label or ("DEGRADED" if result.degraded else result.route.upper())
+    if mode == "DEGRADED":
+        mode_color = (0, 70, 255)
+    elif mode == "EDGE":
+        mode_color = (60, 220, 60)
+    else:
+        mode_color = (0, 210, 255)
     _draw_text(frame, f"MODE {mode}", (20, 36), mode_color, 0.85)
     _draw_text(frame, f"FPS {fps:.1f}", (20, 68), (255, 255, 255), font_scale)
     _draw_text(frame, f"EDGE THR {threshold:.2f}", (20, 98), (255, 255, 255), font_scale)

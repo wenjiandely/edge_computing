@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import shutil
 from pathlib import Path
 
 
@@ -31,7 +32,16 @@ def main() -> None:
         project=str(output_dir),
         name=Path(args.weights).stem,
     )
-    print(exported)
+    exported_path = Path(str(exported))
+    final_path = output_dir / exported_path.name
+    if exported_path.resolve() != final_path.resolve():
+        if final_path.exists():
+            if final_path.is_dir():
+                shutil.rmtree(final_path)
+            else:
+                final_path.unlink()
+        shutil.move(str(exported_path), str(final_path))
+    print(final_path)
 
 
 if __name__ == "__main__":
